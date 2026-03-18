@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康経営認定 企業診断ツール｜ブルーム社会保険労務士事務所</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+  :root {
+    --green: #1a6b3a;
+    --green-light: #e8f5ee;
+    --green-mid: #c3e6cf;
+    --amber: #b45309;
+    --amber-light: #fef3e2;
+    --blue: #1558d6;
+    --blue-light: #e8f0fe;
+    --silver: #1558D6;
+    --silver-light: #E8F0FE;
+    --bronze: #B45309;
+    --bronze-light: #FEF3E2;
+    --red: #c0392b;
+    --red-light: #fde8e6;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-sub: #6b7280;
+    --text-faint: #9ca3af;
+    --bg: #ffffff;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #f8faf9;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--green);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .logo { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+  header .sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+  .container { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* タブ */
+  .tab-bar {
+    display: flex;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    flex: 1;
+    padding: 11px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-sub);
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+    font-weight: 700;
+    background: var(--green-light);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* 検索 */
+  .search-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .search-label { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .search-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-row input:focus { border-color: var(--green); }
+  .btn-primary {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: #155c30; }
+  .note { font-size: 11px; color: var(--text-faint); line-height: 1.7; }
+
+  /* 結果 */
+  .result-header {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .co-name { font-size: 17px; font-weight: 700; }
+  .score-area { text-align: right; }
+  .score-num { font-size: 30px; font-weight: 700; color: var(--green); line-height: 1; }
+  .score-denom { font-size: 13px; color: var(--text-sub); }
+
+  .items-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 4px 0;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 10px;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-title { font-size: 13px; font-weight: 700; }
+  .item-org { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .item-match { font-size: 11px; margin-top: 5px; line-height: 1.7; }
+  .item-match .formal { color: var(--green); font-weight: 500; }
+  .item-match .detail { color: var(--text-sub); }
+  .item-miss { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+  .multi-warn { font-size: 11px; color: var(--amber); margin-top: 2px; }
+  .auto-tag { font-size: 10px; color: var(--text-faint); margin-left: 5px; font-weight: 400; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .b-yes { background: var(--green-light); color: var(--green); border: 1px solid var(--green-mid); }
+  .b-no { background: var(--gray-light); color: var(--gray); border: 1px solid var(--border); }
+  .b-silver { background: var(--silver-light); color: var(--silver); font-size: 10px; padding: 2px 7px; margin-left: 5px; }
+  .b-bronze { background: var(--bronze-light); color: var(--bronze); font-size: 10px; padding: 2px 7px; margin-left: 5px; }
+
+  /* プラン */
+  .plan-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .plan-section-label { font-size: 11px; color: var(--text-sub); margin-bottom: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .plan-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .plan-body { font-size: 12px; color: var(--text-sub); line-height: 1.7; margin-bottom: 12px; }
+  .action-item { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; margin-bottom: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .d-green { background: var(--green); }
+  .d-amber { background: var(--amber); }
+  .d-blue { background: var(--blue); }
+
+  .btn-consult {
+    width: 100%;
+    background: white;
+    border: 1.5px solid var(--green);
+    color: var(--green);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+  .btn-consult:hover { background: var(--green); color: white; }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--blue);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    float: right;
+    padding: 4px 0;
+  }
+
+  /* DBタブ */
+  .db-summary {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .db-row-item { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px solid #f5f5f5; }
+  .db-row-item:last-child { border-bottom: none; }
+  .db-item-name { color: var(--text-sub); }
+  .db-item-count { color: var(--green); font-weight: 700; }
+  .db-updated { font-size: 10px; color: var(--text-faint); margin-top: 10px; }
+
+  .sports-section-label { font-size: 12px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+  .sports-card {
+    background: white;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .sc-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .sc-years { font-size: 11px; color: var(--text-sub); }
+  .sc-note { font-size: 11px; color: var(--text-faint); margin-top: 3px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🌸 健康経営認定 企業診断ツール</div>
+    <div class="sub">ブルーム社会保険労務士事務所</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tab-bar">
+    <button class="tab active" data-tab="search">🔍 企業診断</button>
+    <button class="tab" data-tab="db">📋 DB情報</button>
+  </div>
+
+  <!-- 診断タブ -->
+  <div class="view active" id="tab-search">
+
+    <div id="view-input">
+      <div class="search-card">
+        <div class="search-label">企業名を入力してください</div>
+        <div class="search-row">
+          <input type="text" id="cname" placeholder="例：鹿児島銀行、新日本科学、○○建設">
+          <button class="btn-primary" id="diagbtn">診断する</button>
+        </div>
+        <div class="note">「株式会社」「有限会社」などは省略OK。5項目すべてデータ組み込み済みです。⑤スポーツエールはランク・認定年度・取り組み内容も表示します。</div>
+      </div>
+    </div>
+
+    <div id="view-result" style="display:none;">
+      <div class="result-header">
+        <div>
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;">診断結果</div>
+          <div class="co-name" id="rtitle"></div>
+        </div>
+        <div class="score-area">
+          <div class="score-num" id="scorenum">0</div>
+          <div class="score-denom">/ 5 取得済み</div>
+        </div>
+      </div>
+
+      <div class="items-card" id="items-list"></div>
+
+      <div class="plan-card">
+        <div class="plan-section-label">推奨アプローチ</div>
+        <div id="plan-area"></div>
+      </div>
+
+      <button class="btn-consult" id="askbtn">💬 この企業のトークスクリプトをClaudeに作成依頼</button>
+      <div><button class="btn-back" id="backbtn">← 別の企業を診断</button></div>
+      <div style="clear:both;"></div>
+    </div>
+  </div>
+
+  <!-- DBタブ -->
+  <div class="view" id="tab-db">
+    <div class="db-summary">
+      <div class="db-row-item"><span class="db-item-name">① 健康経営優良法人（鹿児島県・2021〜2026）</span><span class="db-item-count">467社</span></div>
+      <div class="db-row-item"><span class="db-item-name">② かごしま健康企業宣言（鹿児島市）</span><span class="db-item-count">約450社</span></div>
+      <div class="db-row-item"><span class="db-item-name">③ 鹿児島市健康づくりパートナー</span><span class="db-item-count">351社</span></div>
+      <div class="db-row-item"><span class="db-item-name">④ 社労士診断認証制度（鹿児島県）</span><span class="db-item-count">103社</span></div>
+      <div class="db-row-item"><span class="db-item-name">⑤ スポーツエールカンパニー（鹿児島市・詳細付）</span><span class="db-item-count">12社</span></div>
+      <div class="db-updated">最終更新：2026年3月 ／ ブルーム社会保険労務士事務所</div>
+    </div>
+
+    <div class="sports-section-label">⑤ スポーツエールカンパニー 認定企業カルテ</div>
+    <div id="sports-cards"></div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+(function(){
+
+var DB_KENKOKEIEI=["17goals株式会社","RSパートナー株式会社","Zera株式会社","いちき串木野商工会議所","さくら電機産業株式会社","さつま交通観光株式会社","なべしまホールディングス株式会社","やまとソーラープラント株式会社","アフタープラス2株式会社","サザンリンク株式会社","サツマガス工業株式会社","サツマ化工株式会社","セブン産業株式会社","ソルシア株式会社","ダイヤテック株式会社","トヨタエルアンドエフ鹿児島株式会社","トヨタカローラ鹿児島株式会社","ネクストパワーやまと株式会社","ノジリ建設工業有限会社","パステムソリューションズ株式会社","ホームナースほほえみ合同会社","マモル電工合資会社","マルイ運輸株式会社","マルエーフェリー株式会社","マル川建設株式会社","ヤマグチ株式会社","ヤマサハウス株式会社","ヨロンまちづくり協同組合","リプサ株式会社","ロードエンタープライズ株式会社","万代ホーム株式会社","三共ファシリティー株式会社","三州技術コンサルタント株式会社","三州産業株式会社","三洋ハウス株式会社","三洋工機株式会社","上野食品株式会社","中園機工株式会社","中外電工株式会社","中央ロード工業株式会社","中央工業株式会社","串木野建設工業株式会社","丸久建設株式会社","丸福建設株式会社","久徳建設株式会社","久木園建設株式会社","久永情報マネジメント株式会社","九州伊藤精工株式会社","九州化工株式会社","九州高圧株式会社","五月産業株式会社","今別府産業株式会社","今村電気株式会社","共栄開発工業株式会社","内村建設株式会社","出水商工会議所","加治木瓦斯株式会社","医療法人二三和会","医療法人和心会","医療法人康陽会","医療法人湯田歯科医院","医療法人祥隆会","医療法人誠真会","協電プラント有限会社","南さつま商工会議所","南九州スバル株式会社","南国警備株式会社","南日本ライナー株式会社","南栄リース株式会社","南栄建設株式会社","南生建設株式会社","南薩食鳥株式会社","合同会社mcommune","合名会社森美老園","国分酒造株式会社","国分電機株式会社","国基建設株式会社","土佐屋生コンクリート株式会社","坂本建設株式会社","城山観光株式会社","大和電機株式会社","大徳水道株式会社","大成ビルサービス株式会社","大洋設備有限会社","大海酒販株式会社","大福コンサルタント株式会社","天星酒造株式会社","太陽運輸倉庫株式会社","奄美大島商工会議所","妙行寺","安全産業株式会社","安田建設工業株式会社","宮之城石油株式会社","小城製粉株式会社","小牧建設株式会社","山佐ホールディングス株式会社","山佐木材株式会社","山佐産業株式会社","山川町漁業協同組合","川内ヤクルト販売株式会社","川内商工会議所","幸和運輸株式会社","志布志飼料株式会社","指宿商工会議所","斯文堂株式会社","新生冷熱工業株式会社","日之出紙器工業株式会社","日新コンクリート工業株式会社","旭交通株式会社","旭信興産株式会社","旭工業株式会社","曽山建設株式会社","有限会社アイタイムズ","有限会社イケハタ","有限会社ウチムラ","有限会社エムケイビル技研","有限会社サイキャドシステム","有限会社サイバーウェーブ","有限会社サカシタ","有限会社ノーティス","有限会社フクソウ","有限会社マチダ商事","有限会社マルタ建設","有限会社ミツゾノ防水","有限会社下木原建設","有限会社中村商会","有限会社中部砕石","有限会社九面屋","有限会社京畜運輸","有限会社佐藤鉄工","有限会社加世田葬祭光善社","有限会社勝進工業","有限会社北郷建設","有限会社南薩東京社","有限会社大一企業","有限会社大孝産業","有限会社大島仮設","有限会社大崎工業","有限会社天野電装","有限会社山田産業","有限会社岩坪土木","有限会社川野工務店","有限会社徳重ボデー","有限会社志布志電設","有限会社東京商事","有限会社東洋測量設計事務所","有限会社松山自動車","有限会社柳沢養鰻","有限会社永井測量設計事務所","有限会社永照電気","有限会社渕上事務器","有限会社田中林業","有限会社白男川薬局","有限会社福永建設","有限会社福永電気商会","有限会社若葉","有限会社荒木電機商会","有限会社蒲地電氣","有限会社西田塗装","有限会社輝広","有限会社郷原緑萠園","有限会社野元商店","有限会社須納瀬設備工業所","末重建設株式会社","本坊酒造株式会社","本田工業株式会社","村上建設株式会社","東亜建硝株式会社","東昇技建有限会社","松下建設株式会社","松田建設株式会社","枕崎商工会議所","株式会社DAI工業","株式会社JOY","株式会社MIRAI","株式会社あしあと","株式会社かりやぞの","株式会社こころ機構","株式会社さくらみらい","株式会社さつまファインウッド","株式会社たからや蒲鉾","株式会社ゆう電","株式会社わき","株式会社アドバンス開発","株式会社アルファイン","株式会社アーステクノ","株式会社イロドリ","株式会社エヌチキン","株式会社エフエー","株式会社エルグテクノ","株式会社オリッジ","株式会社オンドデザイン","株式会社オンワード","株式会社オートギャラリー鹿児島","株式会社オーリック","株式会社オーリックライフ","株式会社オーリック不動産","株式会社カクイックス","株式会社カクイックスウィング","株式会社カネイチ","株式会社キャリー霧島","株式会社クリーン産業","株式会社クロキ工業","株式会社グリーンストア","株式会社グリーンテック","株式会社ケイライフ","株式会社サナス","株式会社サンプラスワン","株式会社システック","株式会社シティビルマネジメント","株式会社ショーワ","株式会社スズキアリーナ大隅","株式会社ステップ","株式会社センチュリーハウス","株式会社ソフトウェア開発技術","株式会社タカイ","株式会社ダスキン鹿児島","株式会社ティーアールエス","株式会社トヨタレンタリース鹿児島","株式会社トライ社","株式会社ネクステージ和光","株式会社ノルム","株式会社ハッコー","株式会社ヒガシマル","株式会社ビジネスパートナー","株式会社ファースト警備","株式会社フィジカルファクトリー","株式会社フタバ","株式会社フロンティア","株式会社ブンカ巧芸社","株式会社プランテムタナカ","株式会社プロテクター","株式会社ヘイワ","株式会社ホンダ鹿児島","株式会社ホーミング","株式会社マサミ","株式会社マリン工業","株式会社マルハチテクノロジー","株式会社マンボウサービス","株式会社メゾンインテリア","株式会社ユタカ産業","株式会社ユトリ","株式会社ユーエスケイ企画","株式会社ヨシキ","株式会社ライフ企画","株式会社ランドアート","株式会社リック","株式会社リハジャパン","株式会社リライズ","株式会社リーチ開発","株式会社ロイヤルセンチュリー","株式会社ロジステックネットワーク","株式会社ワカマツ自動車","株式会社一建","株式会社三和グリーン","株式会社三栄","株式会社三浦建設","株式会社上加世田建設","株式会社上東建設","株式会社下野建設","株式会社中原建設","株式会社中園久太郎商店","株式会社中島電器","株式会社中村建設","株式会社丸栄建設","株式会社丸親トーヨー住器","株式会社久永","株式会社久永コンサルタント","株式会社九州タブチ","株式会社九州電算","株式会社井上建設","株式会社井島建設","株式会社仲野建設","株式会社伊東組","株式会社健康家族","株式会社光洋工業","株式会社光自動車","株式会社共栄自動車サービス","株式会社前屋敷組","株式会社前田建設","株式会社前田組","株式会社前野興業","株式会社南日ビルシステム","株式会社南生電工","株式会社南空","株式会社南給","株式会社南部建設","株式会社南電工","株式会社吉丸組","株式会社吉留砂防設計事務所","株式会社土佐屋","株式会社城山ストアー","株式会社大塚建設","株式会社大成電設","株式会社大阪屋製菓","株式会社宇都電設","株式会社宮内洋行","株式会社寿商会","株式会社小溝技術サービス","株式会社小田平建設","株式会社屋久島ツアーズ","株式会社山一建設","株式会社山興商会","株式会社岩田組","株式会社島津建設","株式会社崎田建設","株式会社川原建設","株式会社川崎塗料","株式会社平井工業","株式会社建設技術コンサルタンツ","株式会社文化社","株式会社新日本技術コンサルタント","株式会社新栄","株式会社新田工業","株式会社新留土木","株式会社新聖都市開発","株式会社日本地下技術","株式会社日本電業社","株式会社旭施工","株式会社春田建設","株式会社晃栄住宅","株式会社有村工務店","株式会社有馬電設","株式会社木場建設","株式会社本田建設","株式会社村岡工務店","株式会社東条設計","株式会社松元組","株式会社松栄軒","株式会社松葉電設","株式会社森山肇組","株式会社森山清組","株式会社森建設","株式会社森電気","株式会社植村組","株式会社橋口組","株式会社正栄物流","株式会社武田屋","株式会社池田コンサルタント","株式会社津田和建設","株式会社浜田機動","株式会社浜畑組","株式会社渡辺組","株式会社満留建設","株式会社熊建","株式会社田島組","株式会社田川組","株式会社田頭建設","株式会社祁答院土木","株式会社福部電設工業","株式会社稲盛工業","株式会社経営サポート","株式会社綾福祉会","株式会社義村商店","株式会社芙蓉商事","株式会社菊川鉄工","株式会社萩原技研","株式会社薩南物産","株式会社薩摩ファームブロスト","株式会社薩摩鉄筋工業","株式会社西部システム","株式会社親和電機","株式会社読売鹿児島広告社","株式会社豊留建設","株式会社錦城","株式会社鶴留建設","株式会社鹿児島なべしま","株式会社鹿児島イエローハット","株式会社鹿児島電気サービス","株式会社鹿大丸","株式会社鹿鳥食品","株式会社GP鹿児島","株式会社HRTrust","株式会社LINKS","株式会社Vespa","森山事務機販売株式会社","水渕電機株式会社","津曲工業株式会社","淵脇建設株式会社","濵田酒造株式会社","片岡建設株式会社","特定非営利活動法人ふう","特定非営利活動法人若草会","畠山建設株式会社","社会保険労務士法人ate","社会保険労務士法人HRTrust","社会福祉法人たんぽぽ会","社会福祉法人なかよし会","社会福祉法人ひばり福祉会","社会福祉法人ハイビスカス福祉会","社会福祉法人博楽福祉會","社会福祉法人小湊福祉会","社会福祉法人幸友会","社会福祉法人正和会","福地建設株式会社","福地産業株式会社","福永建設株式会社","税理士法人れいめい","竹山建設株式会社","第一建設株式会社","米盛建設株式会社","茅建設株式会社","荒木商事株式会社","荒波産業株式会社","薩摩建設株式会社","親栄電設株式会社","豊明建設株式会社","赤穂産業株式会社","農業生産法人そのやま農園株式会社","里見海運産業株式会社","錦江プラスチック株式会社","鎌田建設株式会社","長野建設株式会社","阿久根商工会議所","雅建装株式会社","霧島エンジニアリング株式会社","霧島商工会議所","鹿児島イシダ株式会社","鹿児島商工会議所","鹿児島土木設計株式会社","鹿児島東部ヤクルト販売株式会社","鹿児島空港ビルディング株式会社","鹿児島製茶株式会社","鹿屋商工会議所","鹿屋衛生管理センター株式会社","NBフード株式会社","株式会社新日本科学","医療法人玉昌会","株式会社鹿児島銀行","鹿児島県厚生農業協同組合連合会","鹿児島信用金庫","社会福祉法人旭生会","社会福祉法人慶生会","社会福祉法人向陽会","公益社団法人昭和会","株式会社スズキ自販鹿児島","日本エアコミューター株式会社","株式会社フレッシュ青果","株式会社Misumi","南九州日野自動車株式会社","株式会社南九州ファミリーマート","株式会社南九州マツダ","株式会社南日本銀行","株式会社南日本情報処理センター","社会医療法人聖医会","株式会社トヨタ車体研究所","大口電子株式会社","社会福祉法人敬天会","株式会社中島電器","株式会社中原建設","株式会社ヘイワ"];
+
+var DB_SENGEN=["有限会社荒木電機商会","有限会社アドバンテージ","朝日開発コンサルタンツ株式会社","旦輝電工株式会社","株式会社有迫組","株式会社有村重設","株式会社旭施工","株式会社アンクス","株式会社アリマコーポレーション","株式会社アドバンス開発","株式会社あづま交通","株式会社あしあと","株式会社アイエヌジー","安全産業株式会社","株式会社岩田組","インフラテック株式会社","内村建設株式会社","株式会社植村組","株式会社WISHシステムコンサルティング","社会保険労務士法人HRTrust","社会保険労務士法人ate","合同会社mcommune","株式会社NKC","株式会社HRTrust","南日本ソフトウエア株式会社","株式会社大迫組","株式会社緒方建設","株式会社オンワード","株式会社オービジョン","鹿児島土木設計株式会社","鹿児島中央青果株式会社","鹿児島商工会議所","鹿児島市管工事協同組合","鹿児島三菱自動車販売株式会社","鹿児島県酪農業協同組合","鹿児島興業信用組合","鹿児島荷役海陸運輸株式会社","鹿児島仮設機械株式会社","鹿児島医療生活協同組合","鹿児島ファミリーライフサービス株式会社","鹿児島トヨタ自動車株式会社","鹿児島くみあい食品株式会社","鹿児島イシダ株式会社","茅建設株式会社","株式会社カミチクホールディングス","株式会社川崎塗料","株式会社鹿大丸","株式会社鹿児島電気サービス","株式会社鹿児島消防防災","株式会社鹿児島商事","株式会社鹿児島商運組","株式会社鹿児島インサイト","株式会社カワイ","株式会社カクイックスウィング","株式会社カクイックス","公益社団法人鹿児島県栄養士会","かごしま大東エンジニアリング株式会社","鹿児島海陸運送株式会社","鹿児島リース株式会社","社会福祉法人鹿児島市社会福祉協議会","鹿児島県厚生農業協同組合連合会","鹿児島酸素株式会社","有限会社輝広","社会福祉法人旭生会","九州産業株式会社","九州高圧株式会社","九州共同株式会社","錦江プラスチック株式会社","株式会社木落建設","株式会社九州電算","株式会社郷土開発","株式会社共栄自動車サービス","株式会社菊川鉄工","医療法人玉昌会","医療法人起生会林内科胃腸科病院","株式会社熊建","社会福祉法人慶生会","株式会社建設技術コンサルタンツ","株式会社健康家族","株式会社経営サポート","株式会社光学堂","株式会社河野工業所","コーアツ工業株式会社","三洋工機株式会社","三洋ハウス株式会社","三州産業株式会社","三州運送株式会社","三九運輸株式会社","坂本建設株式会社","五月産業株式会社","株式会社坂元運送","株式会社薩南物産","株式会社サンプラスワン","株式会社サンキョーEテック","株式会社サナス","株式会社サティスファーマ","株式会社サタコンサルタンツ","医療法人三州会","さつま無双株式会社","有限会社白男川薬局","親栄電設株式会社","新日電設株式会社","新生冷熱工業株式会社","城山観光株式会社","昭和製菓株式会社","株式会社島津建設","株式会社親和電機","株式会社新日本技術コンサルタント","株式会社新栄","株式会社昇和電工","株式会社ショーワ","株式会社システック","株式会社ジオマックス","株式会社シイツウ","末吉建設株式会社","社会福祉法人積仁会","社会福祉法人正和会","ソフトマックス株式会社","第一建設株式会社","大徳水道株式会社","大生土木有限会社","大生工業株式会社","大成ビルサービス株式会社","社会福祉法人たんぽぽ会","玉里産機株式会社","株式会社タマリバ","株式会社ダスキン鹿児島","ダイヤテック株式会社","竹之内穀類産業株式会社","中央工業株式会社","中央ロード工業株式会社","中央サービス株式会社","中外電工株式会社","株式会社鶴留建設","津曲工業株式会社","社会福祉法人天祐会","株式会社ティーアールエス","株式会社ティアイ","株式会社TSグループ","有限会社徳重ボデー","土佐屋生コンクリート株式会社","社会福祉法人常盤会","株式会社東条設計","株式会社土佐屋","株式会社トライ社","株式会社トヨタレンタリース鹿児島","医療法人藤和会米沢病院","トヨタカローラ鹿児島株式会社","図南木材株式会社","東亜建硝株式会社","南生建設株式会社","南国殖産株式会社","南国交通株式会社","南国警備株式会社","南九地質株式会社","社会福祉法人なかよし会","株式会社南日ビルシステム","株式会社南電工","株式会社南光産業","株式会社南給","株式会社仲野建設","株式会社中島電器","株式会社中原建設","株式会社永田総合保険事務所","株式会社ナンワ","永田重機土木株式会社","なべしまホールディングス株式会社","日本浄水管理株式会社","日本ガス住設株式会社","日本ガスプランテック株式会社","日本ガスカスタマーサポート株式会社","日本ガス株式会社","株式会社ニチガスサービス","株式会社ニチガスクリエート","NISHIDA OFFICE社会保険労務士法人","有限会社ノーティス","濱島印刷株式会社","畑野労務管理事務所","馬場建設株式会社","株式会社萩原技研","株式会社英","株式会社ハッコー","ハートフル福祉サービス株式会社","有限会社平塚商会","株式会社平井工業","株式会社美創産業","株式会社久永コンサルタント","株式会社久永","株式会社ビジネスパートナー","渕上印刷株式会社","有限会社渕上事務器","有限会社フクソウ","株式会社文化社","株式会社芙蓉商事","株式会社ブンカ巧芸社","株式会社フロンティア","株式会社プロゴワス","株式会社フレッシュ青果","株式会社フタバ","株式会社フォーエバー","株式会社フィジカルファクトリー","株式会社ファースト警備","富士運送株式会社","本坊酒造株式会社","株式会社ホテル吹上荘","豊和建設株式会社","有限会社マチダ商事","有限会社マスデン","丸和建設株式会社","丸福建設株式会社","株式会社前田組","株式会社前屋敷組","株式会社丸吉","株式会社丸栄建設","株式会社マンボウサービス","マルエーフェリー株式会社","牧迫運輸株式会社","株式会社松葉電設","株式会社益満","有限会社ミツゾノ防水","南日本新聞販売事業協同組合","南日本ライナー株式会社","南日本くみあい飼料株式会社","南九州日野自動車株式会社","南九州金属工業株式会社","水渕電機株式会社","宗教法人妙行寺","株式会社南日本薬剤センター","株式会社南日本総合サービス","株式会社南日本新聞社","株式会社南日本情報処理センター","株式会社南日本技術コンサルタンツ","株式会社南九州医療総合サービス","株式会社南九州マツダ","株式会社宮内洋行","株式会社Misumi","南日本地質調査株式会社","株式会社南九州ファミリーマート","南日本ソフトウエア株式会社","福祉生活協同組合むぎのめ","株式会社村岡建設","有限会社明建","株式会社森山肇組","株式会社森山清組","ヤマサハウス株式会社","株式会社山一商会","山口建装株式会社","株式会社ユトリ","ユニバーサルソフト株式会社","ユニオン産業株式会社","株式会社ゆう電","弓場貿易株式会社","有限会社吉野通信","株式会社読売鹿児島広告社","株式会社吉留砂防設計事務所","株式会社吉丸組","株式会社ヨシケイ鹿児島","株式会社ヨコハマ工販","米盛建設株式会社","社会医療法人緑泉会","株式会社リライズ","株式会社リック","株式会社リーチ開発","ロードエンタープライズ株式会社","株式会社ロイヤルセンチュリー","合同会社和総","株式会社ワカマツ自動車","株式会社わき","株式会社ワークステージつばさ"];
+
+var DB_PARTNER=["公益財団法人鹿児島県民総合保健センター","株式会社True Balance","公益社団法人鹿児島県栄養士会","全国健康保険協会鹿児島支部","三洋ハウス株式会社","株式会社永田総合保険事務所","社会福祉法人積仁会","株式会社セイカスポーツセンター","合同会社コンディショニングジムTRY","有限会社増田畳店","株式会社ホテル吹上荘","株式会社スタジオメディア","焼肉なべしま","南国殖産株式会社","日本ガスプランテック株式会社","農家レストランたわわ","株式会社光学堂","城山観光株式会社","株式会社下堂園","株式会社アイエヌジー","株式会社山形屋","株式会社鹿児島銀行","鹿児島サンロイヤルホテル","公益社団法人鹿児島市水族館公社","株式会社渡辺組","三州技術コンサルタント株式会社","社会福祉法人寿康会","JOYFiT真砂本町","株式会社ニチガスクリエート","アシスト株式会社","三洋工機株式会社","南生建設株式会社","株式会社鹿児島なべしま","新生冷熱工業株式会社","株式会社アステム","公益社団法人鹿児島県労働基準協会","公益財団法人鹿児島市公園公社","株式会社美創産業","公益財団法人鹿児島市中小企業勤労者福祉サービスセンター","株式会社カミチクホールディングス","株式会社前田組","株式会社東条設計","黒豚しゃぶ鍋八幡","洋服の青山","太陽熱温水器株式会社","上荒田薬局","清風薬局","ローズ薬局","南日本薬剤センター","医療法人仁愛会メディカルフィットネスラルゴ","社会福祉法人たんぽぽ会","株式会社鹿児島インサイト","本坊酒造株式会社","合同会社mcommune","株式会社日本ジオテック","株式会社プロゴワス","株式会社岩田組","西田調剤薬局","カレーテリア沙羅","信和税理士法人","社会福祉法人常盤会","社会保険労務士法人HRTrust","鹿児島イシダ株式会社","べっぷ薬局アリーナ前","シルキー薬局","明治安田生命保険相互会社鹿児島支社","しあわせ調剤薬局","健康と癒しの雑貨店ローズマリー","らぁめん柿の木いづろ店","三平らーめん照国本店","鹿児島大学桜ヶ丘地区事業場","福祉生活協同組合むぎのめ","ホテルレクストン鹿児島","村上歯科","株式会社NSクリエイト","川路ぶどう園","株式会社南九州医療総合サービス","濱島印刷株式会社","竹元クリニック","昭和製菓株式会社","株式会社フォーエバー","永田重機土木株式会社","有限会社アドバンテージ","辻之堂薬局","特定非営利活動法人未来への翼","しんかんばし薬局","下荒田調剤薬局","市立病院前ミドリ薬局","有限会社吉野通信","株式会社久永コンサルタント","南日本ソフトウェア株式会社","株式会社三州園","光愛福祉会","五月産業株式会社","株式会社坂元運送","株式会社ハルタ","株式会社リック","坂本建設株式会社","株式会社シイツウ","鹿児島市管工事協同組合","THERMYサーミー","マレア株式会社","ハートフル福祉サービス株式会社","第一建設株式会社","損害保険ジャパン株式会社鹿児島支店","株式会社あしあと","株式会社マンボウサービス","トヨタカローラ鹿児島株式会社","アイテック株式会社","株式会社ファースト警備","株式会社中島電器","住友生命保険相互会社鹿児島支社","株式会社あづま交通","株式会社栗牧コーポレーション","株式会社ヨコハマ工販","ジェルスポーツクラブ鹿児島","かごしま大東エンジニアリング株式会社","株式会社日本電業社","株式会社フィジカルファクトリー","株式会社島津建設","株式会社タマリバ","株式会社久永","株式会社CTD","株式会社ロスフィー","株式会社天草屋","株式会社Misumi","丸福建設株式会社","株式会社WISHシステムコンサルティング","医療法人幸誠会高見馬場歯科","株式会社ウインライフ鹿児島支店","株式会社河野工業所","鹿児島県建設業協会鹿児島支部","内村建設株式会社","株式会社木落建設","株式会社大迫組","株式会社有迫組","こうえん薬局","医療法人和心会武井内科クリニック","株式会社新栄","株式会社オンワード","玉里産機株式会社","大生工業株式会社","大生土木有限会社","もみじ薬局","親栄電設株式会社","有限会社マスデン","NISHIDA OFFICE社会保険労務士法人","株式会社フォーバル鹿児島コミュニケーションセンター","株式会社内山武組","株式会社英","株式会社アーステクノ","コダマ健康食品株式会社","株式会社サタコンサルタンツ","メテオスポーツプラザスーパードーム","長島美術館","アーバンウェルネスクラブエルグ","今別府産業株式会社","株式会社文化社","有限会社山田産業","社会保険労務士法人ate","株式会社吉留砂防設計事務所","株式会社カクイックス","株式会社カクイックスウィング","株式会社オービジョン","株式会社吉丸組","鹿児島ファミリーライフサービス株式会社","株式会社ニチガスサービス","宗教法人妙行寺","ソフトマックス株式会社","株式会社リーチ開発","水渕電機株式会社","株式会社芙蓉商事","株式会社熊建","株式会社南日本情報処理センター","株式会社サナス","株式会社ナンワ","株式会社ユトリ","株式会社アンクス","南九州日野自動車株式会社","株式会社アリマコーポレーション","株式会社フタバ","有限会社白男川薬局","株式会社九州電算","社会福祉法人鹿児島市手をつなぐ育成会","渕上印刷株式会社","コーアツ工業株式会社","医療法人玉昌会","株式会社菊川鉄工","有限会社明治ミルクまま","株式会社南日本総合サービス","株式会社ジオマックス","株式会社親和電機","有限会社西部環境プラン","日本システム株式会社","株式会社スズキ自販鹿児島","小牧建設株式会社","株式会社サンキョーEテック","株式会社南九州マツダ","福山黒酢株式会社","株式会社ショーワ","株式会社九電工鹿児島支店","株式会社TSグループ","インフラテック株式会社","株式会社南日本銀行","新日電設株式会社","社会福祉法人鹿児島市社会事業協会","株式会社中原建設","株式会社ティアイ","株式会社ブンカ巧芸社","株式会社ハッコー","株式会社プランテムタナカ","株式会社森山清組","株式会社薩南物産","株式会社建設技術コンサルタンツ","株式会社鹿大丸","株式会社南電工","株式会社サンプラスワン","株式会社サティスファーマ","株式会社読売鹿児島広告社","株式会社GP鹿児島","株式会社システック","株式会社ソフト流通センター","日本浄水管理株式会社","安全産業株式会社","末吉建設株式会社","ダイヤテック株式会社","株式会社鹿児島商事","有限会社岩坪土木鹿児島営業所","株式会社翔栄産業","株式会社ゆう電","ENEOS喜入基地株式会社","株式会社MarUnited","九州電力株式会社鹿児島支店","株式会社健康家族","GEMROCK"];
+
+var DB_SHAROSHI=["日新保険センター","有限会社アクトプラス","株式会社アイライフ","有限会社鹿児島樫材工業所","大園歯科医院","株式会社BRAVE","株式会社奄美ブルースカイ農園","川畑建設株式会社","社会福祉法人鹿児島黒潮会","株式会社オンワード","株式会社武田屋","医療法人あおぞら会岩尾病院","株式会社アクロス","社会保険労務士事務所Qualia","社会福祉法人州鵬会","株式会社OKI Design","社会保険労務士事務所タグボート","荒木麻友ナビオフィス株式会社","有限会社なごみ福祉会","社会福祉法人愛誠会","株式会社TSグループ","株式会社日新仮設","藏前新哉税理士事務所","株式会社共栄食品","株式会社はやま","有限会社髙木生花店","医療法人慈恵会","ブルーム社会保険労務士事務所","株式会社田頭建設","コスモコンサルタンツ株式会社","株式会社オフセット","株式会社西郷組","NISHIDA OFFICE社会保険労務士法人","久保武徳税理士行政書士事務所","株式会社サンシャイン","医療法人龍美会","丸和建設株式会社","株式会社橋口組","株式会社グリーン不動産","社会保険労務士法人sun bridge","医療法人誠真会しげなが歯科医院","株式会社ENSHARE","アイトップ","株式会社アクシア","合同会社カネユミ建築","薩摩武道具有限会社","労働保険事務組合鹿児島労務管理協会","株式会社田中商事","荒木商事株式会社","三共ファシリティー株式会社","株式会社若尊","有限会社山口米店","有限会社新南日興産","株式会社コーラルとんかつ竹亭","社会福祉法人汰功樹会","有限会社橋口木材加工センター","有限会社春日園","大豆の華株式会社","鹿児島ヤクルト販売株式会社","社会福祉法人旭生会","大保建設株式会社","おおぞのクリニック","特定非営利活動法人沖永良部スポーツクラブELOVE","社会保険労務士リーガルオフィス","株式会社国料建設","社会福祉法人紫清会","合同会社とんがりぼうし","中央サービス株式会社","株式会社宮路技研","Hair Salon LINOA","かつめ社会保険労務士事務所","有限会社マルナカ","医療法人泰宏会","特定非営利活動法人ブルースカイ","特定非営利活動法人奄美ブルースカイ","株式会社川床石油設備工業","株式会社ヒューマンリンク","GEMROCK","大宝事業協同組合","有限会社マサクリーン","宝満産業株式会社","有限会社サンライズ総合保険","社会福祉法人清流苑","やました社会保険労務士事務所","株式会社INDIAN","株式会社タマリバ","株式会社エヌケイカスタマイズ","NextLinks税理士法人","アールズ社会保険労務士事務所","徳永クリニック","株式会社錦城","有限会社くすもと食品","株式会社ミクライフ","医療法人みゆき会","株式会社健康企業","株式会社イデックスバイエルンモータース","株式会社ティーエスアイ","株式会社リック","社会福祉法人敬天会","株式会社コマロック","いぶすき労務管理事務所","社会福祉法人青鳥会","社会保険労務士法人サフィール"];
+
+var DB_SPORTS=[
+  {name:"株式会社鹿児島銀行",rank:"シルバー",years:"平成29〜令和5（7回連続）",note:"県内6拠点スポーツ大会・部活動補助・提携施設利用券・ウォーキングアプリ"},
+  {name:"株式会社南九州ファミリーマート",rank:"ブロンズ",years:"令和元〜5（5回連続）",note:"ファミマ体操・全社ウォーキングイベント・社内報での健康情報発信"},
+  {name:"社会保険労務士法人HRTrust",rank:"ブロンズ",years:"令和元〜5（5回連続）",note:"方言ラジオ体操・スポーツジム無料利用・徒歩自転車通勤奨励"},
+  {name:"株式会社JOY",rank:"ブロンズ",years:"令和元〜5（5回連続）",note:"自社フィットネスクラブ利用促進・運動コンテンツ配信・ヨガ社内研修"},
+  {name:"ユウキ薬局",rank:"",years:"令和3〜5",note:"事務所内に運動器具設置・休憩時間の軽い運動推奨"},
+  {name:"医療法人玉昌会",rank:"",years:"令和3〜5",note:"スポーツサークル助成・スポーツクラブ割引・社内スポーツイベント"},
+  {name:"株式会社南九州マツダ",rank:"",years:"令和3〜5",note:"朝のラジオ体操・ウォーキングアプリ歩数イベント・クラブ活動費助成"},
+  {name:"日本ガス株式会社",rank:"",years:"令和4〜5",note:"始業前体操・ウォーキングアプリイベント・階段利用促進"},
+  {name:"セイカ食品株式会社",rank:"",years:"令和4",note:"社内運動イベント・健康セミナー・部活動支援"},
+  {name:"株式会社現場サポート",rank:"",years:"令和4",note:"スタンディングデスク導入・社内運動イベント・健康ニュース定期発行"},
+  {name:"株式会社Wish",rank:"",years:"令和元",note:"歩数計アプリウォーキングイベント・就業時間内ストレッチ"},
+  {name:"社会保険労務士法人西中事務所",rank:"",years:"令和2",note:"ラジオ体操・徒歩自転車通勤奨励・スポーツイベント参加費補助"}
+];
+var SPORTS_NAMES=DB_SPORTS.map(function(d){return d.name;});
+
+var autoResults={};
+var companyName='';
+
+var ITEMS=[
+  {key:'k1',label:'健康経営優良法人',org:'経済産業省（2021〜2026・鹿児島県）',db:DB_KENKOKEIEI},
+  {key:'k2',label:'かごしま健康企業宣言',org:'協会けんぽ鹿児島支部（鹿児島市）',db:DB_SENGEN},
+  {key:'k3',label:'鹿児島市健康づくりパートナー',org:'鹿児島市',db:DB_PARTNER},
+  {key:'k4',label:'社労士診断認証制度',org:'全国社会保険労務士会連合会（鹿児島県）',db:DB_SHAROSHI},
+  {key:'k5',label:'スポーツエールカンパニー',org:'スポーツ庁（鹿児島市・詳細付き）',db:SPORTS_NAMES,detail:DB_SPORTS}
+];
+
+function norm(s){
+  return s.replace(/[　\s・]/g,'')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .replace(/株式会社|有限会社|合同会社|合資会社|社団法人|財団法人|医療法人|特定非営利活動法人|NPO法人|社会福祉法人|公益社団法人|公益財団法人|一般社団法人|一般財団法人|農業生産法人|社会医療法人|宗教法人|協同組合|生活協同組合|社会保険労務士法人|社会保険労務士事務所/g,'')
+    .toLowerCase();
+}
+
+function findMatches(q,list){
+  var nq=norm(q);
+  if(!nq||nq.length<1) return [];
+  return list.filter(function(n){var nn=norm(n);return nn.indexOf(nq)!==-1||nq.indexOf(nn)!==-1;});
+}
+
+function findSportsDetail(name){
+  return DB_SPORTS.find(function(d){return d.name===name;})||{name:name,rank:'',years:'',note:''};
+}
+
+function diagnose(){
+  var n=document.getElementById('cname').value.trim();
+  if(!n) return;
+  companyName=n;
+  autoResults={};
+  ITEMS.forEach(function(item){
+    var matches=findMatches(n,item.db);
+    autoResults[item.key]={found:matches.length>0,matches:matches};
+  });
+  document.getElementById('rtitle').textContent=n;
+  document.getElementById('view-input').style.display='none';
+  document.getElementById('view-result').style.display='block';
+  renderItems();
+  renderPlan();
+}
+
+function score(){
+  var s=0;
+  ITEMS.forEach(function(item){if(autoResults[item.key]&&autoResults[item.key].found)s++;});
+  return s;
+}
+
+function renderItems(){
+  var html='';
+  ITEMS.forEach(function(item){
+    var r=autoResults[item.key];
+    var badge,extra='';
+    if(r.found){
+      if(item.key==='k5'){
+        var d=findSportsDetail(r.matches[0]);
+        var rb=d.rank==='シルバー'?'<span class="badge b-silver">🥈 シルバー</span>':d.rank==='ブロンズ'?'<span class="badge b-bronze">🥉 ブロンズ</span>':'';
+        badge='<span class="badge b-yes">○ 取得済み</span>';
+        extra='<div class="item-match">'
+          +'<div class="formal">'+d.name+rb+'</div>'
+          +'<div class="detail">認定：'+d.years+'</div>'
+          +'<div class="detail">取り組み：'+d.note+'</div>'
+          +'</div>';
+      } else {
+        badge='<span class="badge b-yes">○ 取得済み</span>';
+        extra='<div class="item-match"><div class="formal">正式名称：'+r.matches[0]+'</div></div>';
+        if(r.matches.length>1) extra+='<div class="multi-warn">⚠ 他'+(r.matches.length-1)+'件もヒット：'+r.matches.slice(1).join('、')+'</div>';
+      }
+    } else {
+      badge='<span class="badge b-no">✕ 未取得</span>';
+      extra='<div class="item-miss">リストに該当なし</div>';
+    }
+    html+='<div class="item-row"><div class="item-info"><div class="item-title">'+item.label+'<span class="auto-tag">自動</span></div><div class="item-org">'+item.org+'</div>'+extra+'</div>'+badge+'</div>';
+  });
+  document.getElementById('items-list').innerHTML=html;
+  document.getElementById('scorenum').textContent=score();
+}
+
+function renderPlan(){
+  var s=score();
+  var k5miss=!autoResults.k5||!autoResults.k5.found;
+  var title,body,actions;
+  if(s===5){
+    title='全項目取得済み ― メンテナンスプラン';
+    body='すべての認定を取得している優良企業です。更新サポートと社内活用の強化を提案します。';
+    actions=[{d:'d-green',t:'認定更新スケジュールの管理サポート'},{d:'d-green',t:'認定ロゴの採用・広報活用の提案'},{d:'d-blue',t:'従業員向け健康経営研修（上位展開）'}];
+  } else if(s>=3){
+    title='取得率高め ― 残り項目の獲得支援プラン';
+    body='多くの認定を取得しています。未取得項目を重点的にサポートします。';
+    actions=[{d:'d-amber',t:'未取得項目の申請サポート（優先対応）'}];
+    if(k5miss) actions.push({d:'d-blue',t:'武田さんの運動指導プログラム導入提案（スポーツエールカンパニー申請へ）'});
+    actions.push({d:'d-green',t:'取得済み認定の社内活用コンサルティング'});
+  } else if(s>=1){
+    title='取得率中程度 ― 健康経営基盤づくりプラン';
+    body='取り組みは始まっています。段階的に認定を追加し、健康経営の基盤を整えます。';
+    actions=[{d:'d-amber',t:'かごしま健康企業宣言への登録支援（入口として最適）'},{d:'d-amber',t:'健康経営優良法人認定に向けた申請サポート'}];
+    if(k5miss) actions.push({d:'d-blue',t:'武田さんの運動指導プログラム導入提案（松プラン）'});
+  } else {
+    title='取得なし ― 健康経営スタートアップ支援プラン';
+    body='健康経営への取り組みはこれからです。まず取り組みやすい宣言系から始めましょう。';
+    actions=[{d:'d-amber',t:'かごしま健康企業宣言への登録（無料・簡単）'},{d:'d-amber',t:'健康経営優良法人認定に向けたロードマップ作成'},{d:'d-blue',t:'武田さんの運動指導プログラム導入提案（松プラン）'},{d:'d-blue',t:'スポーツエールカンパニー申請サポート'}];
+  }
+  var ahtml=actions.map(function(a){return '<div class="action-item"><div class="dot '+a.d+'"></div><span>'+a.t+'</span></div>';}).join('');
+  document.getElementById('plan-area').innerHTML='<p class="plan-title">'+title+'</p><p class="plan-body">'+body+'</p>'+ahtml;
+}
+
+// DBタブ：スポーツエールカルテ
+var sc=document.getElementById('sports-cards');
+if(sc){
+  sc.innerHTML=DB_SPORTS.map(function(d){
+    var rt=d.rank==='シルバー'?'　<span style="font-size:10px;background:#E8F0FE;color:#1558D6;padding:1px 6px;border-radius:10px;font-weight:700;">🥈 シルバー</span>':d.rank==='ブロンズ'?'　<span style="font-size:10px;background:#FEF3E2;color:#B45309;padding:1px 6px;border-radius:10px;font-weight:700;">🥉 ブロンズ</span>':'';
+    return '<div class="sports-card"><div class="sc-name">'+d.name+rt+'</div><div class="sc-years">認定：'+d.years+'</div><div class="sc-note">'+d.note+'</div></div>';
+  }).join('');
+}
+
+// タブ切り替え
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('diagbtn').addEventListener('click',diagnose);
+document.getElementById('cname').addEventListener('keydown',function(e){if(e.key==='Enter')diagnose();});
+document.getElementById('backbtn').addEventListener('click',function(){
+  document.getElementById('view-result').style.display='none';
+  document.getElementById('view-input').style.display='block';
+  document.getElementById('cname').value='';
+});
+document.getElementById('askbtn').addEventListener('click',function(){
+  var s=score();
+  var details=ITEMS.map(function(item){
+    var r=autoResults[item.key];
+    var info='';
+    if(r&&r.found){
+      if(item.key==='k5'){var d=findSportsDetail(r.matches[0]);info='取得済み（'+d.name+'・'+d.years+'）';}
+      else{info='取得済み（'+r.matches[0]+'）';}
+    } else {info='未取得';}
+    return item.label+'：'+info;
+  }).join('、');
+  alert('以下をClaudeの新しいチャットに貼り付けてください：\n\n「'+companyName+'」への健康経営コンサルのアプローチを考えてください。取得状況（'+s+'/5）：'+details+'。具体的なトークスクリプトや提案の切り口を教えてください。');
+});
+
+})();
+</script>
+</body>
+</html>
